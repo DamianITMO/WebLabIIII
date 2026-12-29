@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Прогноз погоды</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app">
+        <header class="header">
+            <h1>Прогноз погоды</h1>
+            <button id="refreshBtn" class="btn btn-refresh" type="button" disabled>
+                Обновить
+            </button>
+        </header>
+
+        <div id="initialForm" class="initial-form hidden">
+            <h2>Укажите город</h2>
+            <p class="hint">Доступ к геолокации отклонён. Введите город, чтобы увидеть прогноз.</p>
+            <div class="input-wrap">
+                <input type="text" id="initialCityInput" placeholder="Начните вводить название..." autocomplete="off">
+                <ul id="initialSuggestions" class="suggestions hidden"></ul>
+                <p id="initialError" class="error-text hidden"></p>
+            </div>
+            <button id="initialAddBtn" class="btn btn-primary" type="button" disabled>Показать погоду</button>
+        </div>
+
+        <main id="mainContent" class="main hidden">
+            <div id="citiesContainer" class="cities-grid"></div>
+            <button id="addCityBtn" class="btn btn-add" type="button">+ Добавить город</button>
+        </main>
+
+        <div id="globalLoading" class="global-loading hidden">
+            <div class="spinner"></div>
+            <p>Загрузка данных...</p>
+        </div>
+    </div>
+
+    <div id="addModal" class="modal hidden">
+        <div class="modal-content">
+            <button class="modal-close" id="closeModal" type="button">&times;</button>
+            <h2>Добавить город</h2>
+            <div class="input-wrap">
+                <input type="text" id="cityInput" placeholder="Начните вводить название..." autocomplete="off">
+                <ul id="suggestions" class="suggestions hidden"></ul>
+                <p id="cityError" class="error-text hidden"></p>
+            </div>
+            <button id="confirmAddBtn" class="btn btn-primary" type="button" disabled>Добавить</button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
