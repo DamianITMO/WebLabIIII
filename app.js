@@ -254,3 +254,85 @@ function renderAll() {
         loadWeatherFor(loc, card);
     });
 }
+
+async function refreshAll() {
+    if (!locations.length) return;
+    els.refreshBtn.disabled = true;
+    const cards = els.citiesContainer.querySelectorAll(".city-card");
+    cards.forEach(card => {
+        const body = card.querySelector(".card-body");
+        body.innerHTML = `<div class="card-loading"><div class="spinner"></div><p>Обновление...</p></div>`;
+    });
+
+    const promises = locations.map((loc, i) => {
+        const card = cards[i];
+        return loadWeatherFor(loc, card);
+    });
+
+    await Promise.allSettled(promises);
+    els.refreshBtn.disabled = false;
+}
+
+function addLocation(city, isPrimary = false) {
+    const exists = locations.some(l =>
+        Math.abs(l.lat - city.latitude) < 0.05 && Math.abs(l.lon - city.longitude) < 0.05
+    );
+    if (exists && !isPrimary) {
+        return false;
+    }
+
+    const loc = {
+        id: generateId(),
+        name: city.name + (city.admin1 ? `, ${city.admin1}` : ""),
+        lat: city.latitude,
+        lon: city.longitude,
+        isPrimary: !!isPrimary
+    };
+
+    if (isPrimary) {
+        locations = locations.filter(l => !l.isPrimary);
+        locations.unshift(loc);
+    } else {
+        locations.push(loc);
+    }
+
+    saveToStorage();
+    return true;
+}
+
+function requestGeo() {
+    if (!navigator.geolocation) {
+        showInitialForm();
+        return;
+    }
+
+    els.globalLoading.classList.remove("hidden");
+
+    navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+            const { latitude, longitude } = pos.coords;
+            const loc = {
+                id: generateId(),
+                name: "Текущее местоположение",
+                lat: latitude,
+                lon: longitude,
+                isPrimary: true
+            };
+            locations = [loc];
+            saveToStorage();
+            els.globalLoading.classList.add("hidden");
+            renderAll();
+        },
+        () => {
+            els.globalLoading.classList.add("hidden");
+            showInitialForm();
+        },
+        { timeout: 10000, maximumAge: 300000 }
+    );
+}
+
+function showInitialForm() {
+    els.initialForm.classList.remove("hidden");
+    els.mainContent.classList.add("hidden");
+    els.refreshBtn.disabled = true;
+}
