@@ -158,3 +158,99 @@ function setupAutocomplete(input, list, errorEl, btn) {
         setTimeout(() => list.classList.add("hidden"), 180);
     });
 }
+
+function createCardSkeleton(loc) {
+    const card = document.createElement("div");
+    card.className = "city-card" + (loc.isPrimary ? " primary" : "");
+    card.dataset.id = loc.id;
+
+    const header = document.createElement("div");
+    header.className = "city-header";
+
+    const nameEl = document.createElement("div");
+    nameEl.className = "city-name";
+    nameEl.textContent = loc.isPrimary ? "Текущее местоположение" : loc.name;
+
+    header.appendChild(nameEl);
+
+    if (!loc.isPrimary) {
+        const removeBtn = document.createElement("button");
+        removeBtn.className = "city-remove";
+        removeBtn.type = "button";
+        removeBtn.innerHTML = "&times;";
+        removeBtn.title = "Удалить";
+        removeBtn.addEventListener("click", () => {
+            locations = locations.filter(l => l.id !== loc.id);
+            saveToStorage();
+            renderAll();
+        });
+        header.appendChild(removeBtn);
+    }
+
+    card.appendChild(header);
+
+    const body = document.createElement("div");
+    body.className = "card-body";
+    body.innerHTML = `<div class="card-loading"><div class="spinner"></div><p>Загрузка...</p></div>`;
+    card.appendChild(body);
+
+    return card;
+}
+
+function renderCardData(card, data) {
+    const body = card.querySelector(".card-body");
+    const current = data.current;
+    const daily = data.daily;
+    const info = getWeatherInfo(current.weather_code);
+
+    let daysHtml = "";
+    for (let i = 0; i < Math.min(3, daily.time.length); i++) {
+        const dInfo = getWeatherInfo(daily.weather_code[i]);
+        daysHtml += `
+            <div class="day-item">
+                <div class="day-name">${formatDayName(daily.time[i])}</div>
+                <div class="day-desc">${dInfo.text}</div>
+                <div class="day-temps">${Math.round(daily.temperature_2m_max[i])}° / ${Math.round(daily.temperature_2m_min[i])}°</div>
+            </div>
+        `;
+    }
+
+    body.innerHTML = `
+        <div class="current-temp">${Math.round(current.temperature_2m)}°</div>
+        <div class="current-desc">${info.text}</div>
+        <div class="forecast-days">${daysHtml}</div>
+    `;
+}
+function renderCardError(card, msg) {
+    const body = card.querySelector(".card-body");
+    body.innerHTML = `<div class="card-error"><p>${msg || "Не удалось загрузить данные"}</p></div>`;
+}
+
+async function loadWeatherFor(loc, card) {
+    try {
+        const data = await fetchWeather(loc.lat, loc.lon);
+        renderCardData(card, data);
+    } catch (e) {
+        renderCardError(card, "Ошибка загрузки");
+    }
+}
+
+function renderAll() {
+    els.citiesContainer.innerHTML = "";
+    if (!locations.length) {
+        els.mainContent.classList.add("hidden");
+        els.initialForm.classList.remove("hidden");
+        els.refreshBtn.disabled = true;
+        return;
+    }
+
+    els.initialForm.classList.add("hidden");
+    els.mainContent.classList.remove("hidden");
+    els.refreshBtn.disabled = false;
+
+    locations.forEach(loc => {
+        const card = createCardSkeleton(loc);
+        els.citiesContainer.appendChild(card);
+        loadWeatherFor(loc, card);
+    });
+}
