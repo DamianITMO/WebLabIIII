@@ -336,3 +336,121 @@ function showInitialForm() {
     els.mainContent.classList.add("hidden");
     els.refreshBtn.disabled = true;
 }
+
+function init() {
+    setupAutocomplete(els.cityInput, els.suggestions, els.cityError, els.confirmAddBtn);
+    setupAutocomplete(els.initialCityInput, els.initialSuggestions, els.initialError, els.initialAddBtn);
+
+    els.refreshBtn.addEventListener("click", refreshAll);
+
+    els.addCityBtn.addEventListener("click", () => {
+        selectedCity = null;
+        els.cityInput.value = "";
+        els.confirmAddBtn.disabled = true;
+        els.cityError.classList.add("hidden");
+        els.suggestions.classList.add("hidden");
+        els.addModal.classList.remove("hidden");
+        els.cityInput.focus();
+    });
+
+    els.closeModal.addEventListener("click", () => {
+        els.addModal.classList.add("hidden");
+    });
+
+    els.addModal.addEventListener("click", (e) => {
+        if (e.target === els.addModal) els.addModal.classList.add("hidden");
+    });
+
+    els.confirmAddBtn.addEventListener("click", () => {
+        if (!selectedCity) {
+            els.cityError.textContent = "Выберите город из списка";
+            els.cityError.classList.remove("hidden");
+            return;
+        }
+        const ok = addLocation(selectedCity, false);
+        if (!ok) {
+            els.cityError.textContent = "Этот город уже добавлен";
+            els.cityError.classList.remove("hidden");
+            return;
+        }
+        els.addModal.classList.add("hidden");
+        renderAll();
+    });
+
+    els.initialAddBtn.addEventListener("click", () => {
+        if (!selectedCity) {
+            els.initialError.textContent = "Выберите город из списка";
+            els.initialError.classList.remove("hidden");
+            return;
+        }
+        addLocation(selectedCity, true);
+        renderAll();
+    });
+
+    const hasData = loadFromStorage();
+    if (hasData) {
+        renderAll();
+    } else {
+        requestGeo();
+    }
+}
+
+document.addEventListener("DOMContentLoaded", init);function init() {
+    setupAutocomplete(els.cityInput, els.suggestions, els.cityError, els.confirmAddBtn);
+    setupAutocomplete(els.initialCityInput, els.initialSuggestions, els.initialError, els.initialAddBtn);
+
+    els.refreshBtn.addEventListener("click", refreshAll);
+
+    els.addCityBtn.addEventListener("click", () => {
+        selectedCity = null;
+        els.cityInput.value = "";
+        els.confirmAddBtn.disabled = true;
+        els.cityError.classList.add("hidden");
+        els.suggestions.classList.add("hidden");
+        els.addModal.classList.remove("hidden");
+        els.cityInput.focus();
+    });
+
+    els.closeModal.addEventListener("click", () => {
+        els.addModal.classList.add("hidden");
+    });
+
+    els.addModal.addEventListener("click", (e) => {
+        if (e.target === els.addModal) els.addModal.classList.add("hidden");
+    });
+
+    els.confirmAddBtn.addEventListener("click", () => {
+        if (!selectedCity) {
+            els.cityError.textContent = "Выберите город из списка";
+            els.cityError.classList.remove("hidden");
+            return;
+        }
+        const ok = addLocation(selectedCity, false);
+        if (!ok) {
+            els.cityError.textContent = "Этот город уже добавлен";
+            els.cityError.classList.remove("hidden");
+            return;
+        }
+        els.addModal.classList.add("hidden");
+        renderAll();
+    });
+
+    els.initialAddBtn.addEventListener("click", () => {
+        if (!selectedCity) {
+            els.initialError.textContent = "Выберите город из списка";
+            els.initialError.classList.remove("hidden");
+            return;
+        }
+        addLocation(selectedCity, true);
+        renderAll();
+    });
+
+    const hasData = loadFromStorage();
+    if (hasData) {
+        renderAll();
+    } else {
+        requestGeo();
+    }
+}
+
+document.addEventListener("DOMContentLoaded", init);
