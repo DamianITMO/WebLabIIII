@@ -90,3 +90,71 @@ function formatDayName(dateStr) {
     const days = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
     return days[d.getDay()];
 }
+
+async function fetchWeather(lat, lon) {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=3`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("Ошибка загрузки погоды");
+    return res.json();
+}
+
+async function searchCities(query) {
+    if (!query || query.length < 2) return [];
+    const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=6&language=ru&format=json`;
+    const res = await fetch(url);
+    if (!res.ok) return [];
+    const data = await res.json();
+    return data.results || [];
+}
+
+function showSuggestions(listEl, items, inputEl, onSelect) {
+    listEl.innerHTML = "";
+    if (!items.length) {
+        listEl.classList.add("hidden");
+        return;
+    }
+    items.forEach((item, idx) => {
+        const li = document.createElement("li");
+        const region = item.admin1 ? `, ${item.admin1}` : "";
+        const country = item.country ? `, ${item.country}` : "";
+        li.textContent = `${item.name}${region}${country}`;
+        li.dataset.idx = idx;
+        li.addEventListener("click", () => {
+            onSelect(item);
+            listEl.classList.add("hidden");
+        });
+        listEl.appendChild(li);
+    });
+    listEl.classList.remove("hidden");
+}
+
+function setupAutocomplete(input, list, errorEl, btn) {
+    input.addEventListener("input", () => {
+        selectedCity = null;
+        btn.disabled = true;
+        errorEl.classList.add("hidden");
+        const q = input.value.trim();
+        clearTimeout(searchTimer);
+        if (q.length < 2) {
+            list.classList.add("hidden");
+            return;
+        }
+        searchTimer = setTimeout(async () => {
+            try {
+                const results = await searchCities(q);
+                showSuggestions(list, results, input, (city) => {
+                    selectedCity = city;
+                    input.value = city.name + (city.admin1 ? `, ${city.admin1}` : "");
+                    btn.disabled = false;
+                    errorEl.classList.add("hidden");
+                });
+            } catch (e) {
+                list.classList.add("hidden");
+            }
+        }, 280);
+    });
+
+    input.addEventListener("blur", () => {
+        setTimeout(() => list.classList.add("hidden"), 180);
+    });
+}
